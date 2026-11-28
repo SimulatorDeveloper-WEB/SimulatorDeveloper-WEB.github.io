@@ -46,7 +46,13 @@ nav .links a{text-decoration:none;font-weight:500;color:var(--soft)}nav .links a
 .dial{position:relative;aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
 .dial svg{width:100%;height:100%;display:block}
 .dialwrap{justify-self:center;display:grid;justify-items:center;gap:10px;width:100%;max-width:400px}
-.pfp{position:absolute;inset:13%;width:74%;height:74%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px #ffffff22,0 0 40px #3ee66b66;animation:bob 3.4s ease-in-out infinite}
+.pfp{position:absolute;inset:13%;width:74%;height:74%;border-radius:50%;object-fit:cover;box-shadow:0 0 40px #3ee66b55;z-index:1}
+.rainbow{position:absolute;inset:11.2%;border-radius:50%;background:conic-gradient(#ff4d4d,#ffb84d,#fff24d,#4dff88,#4dd2ff,#8a4dff,#ff4dd2,#ff4d4d);animation:spin 6s linear infinite;filter:blur(1px)}
+.rainbow::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:inherit;filter:blur(14px);opacity:.55;z-index:-1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dial{cursor:pointer}
+.sound{position:fixed;right:16px;bottom:16px;z-index:6;width:48px;height:48px;border-radius:50%;border:0;background:var(--deep);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 8px 20px #0003}
+.sound:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
 .num{text-align:center;display:grid}
 .num b{font:800 clamp(44px,7vw,72px)/1 Fraunces,serif;color:#fff;font-variant-numeric:tabular-nums}
 .num span{color:#bfe0cf;font-size:15px}
@@ -114,7 +120,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 /* reveal */
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.pfp{animation:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.rainbow{animation:none}html{scroll-behavior:auto}}
 @media(max-width:760px){.hero .wrap,.ideas .wrap{grid-template-columns:minmax(0,1fr)}.merch{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.item{grid-template-columns:minmax(0,1fr)}.item .tag{justify-self:start}nav .links a:not(.btn){display:none}}
 </style>
@@ -145,9 +151,10 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
         <circle cx="100" cy="100" r="84" fill="none" stroke="#ffffff1f" stroke-width="14"/>
         <circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="#3ee66b" stroke-width="14" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="527.8" stroke-dashoffset="527.8" style="transition:stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1)"/>
       </svg>
+      <div class="rainbow"></div>
       <img class="pfp" src="avatar.jpg" alt="SimDev avatar">
     </div>
-    <div class="num"><b id="subs">0</b><span>subscribers · road to <strong id="goal">1,000</strong></span></div>
+    <div class="num"><b id="subs">0</b><span>subscribers · road to <strong id="goal">1,000</strong></span><span id="tapHint" style="font-size:13px;opacity:.75;margin-top:4px">Tap the ring to count again 🔊</span></div>
     </div>
   </div>
 </header>
@@ -208,6 +215,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
   </div>
 </div></section>
 
+<button class="sound" id="soundBtn" aria-label="Turn sound on" title="Sound">🔇</button>
 <footer class="band" style="padding-block:28px"><div class="wrap">
   <span>© SimDev · @SimulatorDeveloper</span>
   <a href="https://www.youtube.com/@SimulatorDeveloper">youtube.com/@SimulatorDeveloper</a>
@@ -278,14 +286,48 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
   document.getElementById("goal").textContent = GOAL.toLocaleString();
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const subsEl = document.getElementById("subs"), arc = document.getElementById("arc");
+  // ---- sounds (made in the browser, no files). Browsers only allow sound after a click or tap. ----
+  let ac = null, soundOn = false;
+  const tone = (freq, dur = .06, type = "square", vol = .05, slide = 0) => {
+    if (!soundOn || !ac) return;
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+  };
+  const sfx = {
+    tick: n => tone(600 + n * 3, .035, "square", .025),
+    ding: () => { tone(880, .25, "triangle", .08); setTimeout(() => tone(1320, .35, "triangle", .07), 90); },
+    click: () => tone(520, .07, "triangle", .07, 1.6),
+    hover: () => tone(1200, .03, "sine", .02)
+  };
+  const soundBtn = document.getElementById("soundBtn");
+  const enableSound = () => {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); soundOn = true; } catch (e) { soundOn = false; }
+    soundBtn.textContent = soundOn ? "🔊" : "🔇"; soundBtn.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+  };
+  soundBtn.addEventListener("click", () => {
+    if (soundOn) { soundOn = false; soundBtn.textContent = "🔇"; soundBtn.setAttribute("aria-label", "Turn sound on"); }
+    else { enableSound(); sfx.click(); startDial(); }
+  });
+  document.addEventListener("click", e => { if (!soundOn && !e.target.closest("#soundBtn")) enableSound(); if (e.target.closest(".btn,.card,.mini a,nav a")) sfx.click(); }, true);
+  document.addEventListener("mouseover", e => { const b = e.target.closest(".btn,.card"); if (b && !b.contains(e.relatedTarget)) sfx.hover(); });
+
+  let running = false;
   const startDial = () => {
+    if (running) return; running = true;
+    arc.style.transition = "none"; arc.style.strokeDashoffset = 527.8; void arc.getBoundingClientRect();
+    arc.style.transition = "stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1)";
     arc.style.strokeDashoffset = 527.8 * (1 - Math.min(SUBS / GOAL, 1));
-    if (reduce) { subsEl.textContent = SUBS.toLocaleString(); return; }
-    const t0 = performance.now(), dur = 1800;
+    if (reduce) { subsEl.textContent = SUBS.toLocaleString(); running = false; return; }
+    const t0 = performance.now(), dur = 2000; let last = -1;
     const tick = now => { const p = Math.max(0, Math.min((now - t0) / dur, 1)), e = 1 - (1 - p) ** 3;
-      subsEl.textContent = Math.round(SUBS * e).toLocaleString(); if (p < 1) requestAnimationFrame(tick); };
+      const v = Math.round(SUBS * e); subsEl.textContent = v.toLocaleString();
+      if (v !== last && v % 3 === 0) sfx.tick(v); last = v;
+      if (p < 1) requestAnimationFrame(tick); else { sfx.ding(); running = false; } };
     requestAnimationFrame(tick);
   };
+  document.querySelector(".dial").addEventListener("click", () => { enableSound(); startDial(); });
   setTimeout(startDial, 250);
 
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .12});
