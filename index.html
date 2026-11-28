@@ -65,11 +65,18 @@ nav .links a{text-decoration:none;font-weight:500;color:var(--soft)}nav .links a
 .tag.hot{background:var(--neon);color:#0b2a1e;border-color:transparent}
 .note{font-size:13px;color:var(--soft);margin-top:12px}
 /* recent */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:28px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:10px;transition:transform .25s,box-shadow .25s}
 .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0f3d2e1f}
 .card .k{font-size:13px;font-weight:600;color:var(--soft)}
 .card h3{font-size:21px}
+.card.short{padding:12px}
+.thumb{position:relative;aspect-ratio:9/12;border-radius:12px;overflow:hidden;background:var(--deep)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.card.short:hover .thumb img{transform:scale(1.05)}
+.thumb.none{aspect-ratio:auto;height:8px;background:var(--neon)}
+.thumb .play{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:#000a;color:#fff;display:grid;place-content:center;font-size:13px}
+.thumb.none .play{display:none}
 /* ideas */
 .ideas{background:var(--deep);color:#eaf6ef}
 .ideas .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
@@ -214,14 +221,15 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
   const IDEA_FORM_URL = "";   // paste the Google Form link here when it's made
   const UPCOMING = [
     {date:"Every day", title:"Daily Shorts", desc:"1 PM on weekdays, 10 AM on weekends (Pacific).", tag:"Daily"},
-    {date:"Sat, Dec 5", title:"Can FREE stuff make a viral Roblox game?", desc:"Free AI, free UI kits, zero Robux spent. Then we see if it blows up.", tag:"Next video", hot:true},
+    {date:"Wed, Dec 2", title:"I gave AI 1 hour to make a Roblox game… then spent 1,000 Robux advertising it", desc:"One hour on the clock. Then real Robux on ads. Does it blow up?", tag:"Next video", hot:true},
+    {date:"Sat, Dec 5", title:"Can FREE stuff make a viral Roblox game?", desc:"Free AI, free UI kits, zero Robux spent. Then we see if it blows up.", tag:"Coming soon"},
     {date:"December", title:"Christmas game update", desc:"Elves, presents and a limited-time Santa.", tag:"Planned"}
   ];
   const RECENT = [
-    {kind:"Short", title:"This FREE Roblox UI Kit Is Insane"},
-    {kind:"Short", title:"I let AI DESTROY my Roblox game"},
-    {kind:"Short", title:"3 tricks to make a Roblox game with AI"},
-    {kind:"Short", title:"AI made my Roblox game... then this"}
+    {id:"DiHe1gu89lw", title:"This FREE Roblox UI Kit Is Insane", views:126},
+    {id:"IqGADxV4kBs", title:"I let AI DESTROY my Roblox game", views:758},
+    {id:"xBR7Q2X7pKc", title:"3 tricks to make a Roblox game with AI (no coding)", views:712},
+    {id:"GzQhNFQG-pc", title:"AI made my Roblox game… then this happened", views:1101}
   ];
   // ---------------------------------------
 
@@ -261,7 +269,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
   document.getElementById("menu").innerHTML = UPCOMING.map(u =>
     `<div class="item"><time>${esc(u.date)}</time><div><h3>${esc(u.title)}</h3><p>${esc(u.desc)}</p></div><span class="tag${u.hot?" hot":""}">${esc(u.tag)}</span></div>`).join("");
   document.getElementById("recentGrid").innerHTML = RECENT.map(r =>
-    `<a class="card" href="https://www.youtube.com/@SimulatorDeveloper/shorts"><span class="k">${esc(r.kind)}</span><h3>${esc(r.title)}</h3><span class="k" style="color:var(--deep2)">Watch &rarr;</span></a>`).join("");
+    `<a class="card short" href="https://www.youtube.com/shorts/${esc(r.id)}"><div class="thumb"><img src="https://i.ytimg.com/vi/${esc(r.id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('none');this.remove()"><span class="play">&#9654;</span></div><h3>${esc(r.title)}</h3><span class="k">${r.views.toLocaleString()} views</span></a>`).join("");
 
   const btn = document.getElementById("formBtn");
   if (IDEA_FORM_URL.startsWith("https://")) { btn.href = IDEA_FORM_URL; }
