@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SimDev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident little studio, warm and tidy like a good restaurant's site
+   IDEA: the channel as a restaurant menu: this week's specials = upcoming videos, a suggestion card for ideas
+   PICTURE: the SimDev avatar (green hair, money eyes) beside a big live subscriber dial on the road to 1,000
+   COLOUR and TYPE: white ground, deep forest green fields, one neon-green accent; Fraunces titles + Inter
+   LAYOUT: nav, hero with dial, menu of upcoming videos with hanging dates, recent, idea card, merch, footer */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1512);--ink:light-dark(#11201a,#e9f3ee);--soft:light-dark(#5a6b63,#9fb3aa);
+--deep:light-dark(#0f3d2e,#0f3d2e);--deep2:light-dark(#14523e,#164b39);--neon:#3ee66b;--line:light-dark(#e3ebe7,#1f2d28);--card:light-dark(#f5f9f7,#111e19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.4vw,48px)}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{font:800 24px Fraunces,serif;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--neon);display:inline-block}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap;align-items:center}
+nav .links a{text-decoration:none;font-weight:500;color:var(--soft)}nav .links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;font-weight:600;text-decoration:none;border:0;cursor:pointer;font-size:16px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
+.btn.yt{background:#e62117;color:#fff;box-shadow:0 6px 18px #e6211740}
+.btn.green{background:var(--neon);color:#0b2a1e;box-shadow:0 6px 18px #3ee66b55}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+/* hero */
+.hero{background:var(--deep);color:#eaf6ef;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(44px,7vw,84px);color:#fff}
+.hero p{font-size:18px;color:#cfe6da;max-width:34em;margin:18px 0 26px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .cta .ghost{color:#eaf6ef}
+.dial{position:relative;aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
+.dial svg{width:100%;height:100%;display:block}
+.dialwrap{justify-self:center;display:grid;justify-items:center;gap:10px;width:100%;max-width:400px}
+.pfp{position:absolute;inset:13%;width:74%;height:74%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px #ffffff22,0 0 40px #3ee66b66;animation:bob 3.4s ease-in-out infinite}
+.num{text-align:center;display:grid}
+.num b{font:800 clamp(44px,7vw,72px)/1 Fraunces,serif;color:#fff;font-variant-numeric:tabular-nums}
+.num span{color:#bfe0cf;font-size:15px}
+
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+.dots{position:absolute;inset:0;background-image:radial-gradient(#ffffff14 1.5px,transparent 1.5px);background-size:26px 26px;pointer-events:none}
+/* menu */
+.menu{display:grid;gap:0;margin-top:28px;border-top:2px solid var(--ink)}
+.item{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:20px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.item time{font:700 18px Inter;color:var(--deep2);white-space:nowrap}
+:root[data-theme=dark] .item time{color:var(--neon)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .item time{color:var(--neon)}}
+.item h3{font-size:clamp(22px,2.6vw,28px)}
+.item p{margin:6px 0 0;color:var(--soft)}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.tag.hot{background:var(--neon);color:#0b2a1e;border-color:transparent}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+/* recent */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:10px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0f3d2e1f}
+.card .k{font-size:13px;font-weight:600;color:var(--soft)}
+.card h3{font-size:21px}
+/* ideas */
+.ideas{background:var(--deep);color:#eaf6ef}
+.ideas .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.ideas h2{color:#fff}.ideas p{color:#cfe6da}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start}
+.steps b{width:40px;height:40px;border-radius:50%;background:#ffffff14;display:grid;place-content:center;font-family:Fraunces,serif;color:var(--neon)}
+.slip{background:#fff;color:#11201a;border-radius:20px;padding:28px;box-shadow:0 24px 60px #00000040;transform:rotate(-1.5deg)}
+.slip h3{font-size:28px}.slip p{color:#4b5d55!important}
+.slip .btn{width:100%;margin-top:10px}
+.slip small{display:block;margin-top:12px;color:#6b7c74;font-size:13px}
+/* merch + footer */
+.merch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--card);border:1px dashed var(--soft);border-radius:22px;padding:clamp(22px,4vw,40px)}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+
+/* side columns: a normal section on small screens, slim fixed columns on wide screens */
+.hub .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.hub aside{display:grid;gap:12px;align-content:start}
+.mini{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;box-shadow:0 6px 18px #0f3d2e14}
+.mini h4{margin:0 0 6px;font:700 13px Inter;color:var(--soft)}
+.mini .big{font:800 26px/1.1 Fraunces,serif}
+.mini p{margin:2px 0 0;font-size:14px}
+.mini ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.mini li{display:flex;justify-content:space-between;gap:8px}
+.mini a{text-decoration:none;font-weight:600}.mini a:hover{text-decoration:underline}
+.mini .ok{color:var(--deep2)}.mini .todo{color:var(--soft)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--neon);width:0;transition:width 1.6s ease}
+@media(min-width:1240px){
+  .hub{padding:0}.hub .wrap{display:contents}
+  .hub aside{position:fixed;top:84px;width:176px;z-index:4;max-height:calc(100vh - 100px);overflow:auto}
+  .hub aside.l{left:16px}.hub aside.r{right:16px}
+  .band:not(.hub),nav .wrap{padding-inline:max(5vw,212px)}
+}
+/* reveal */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.pfp{animation:none}html{scroll-behavior:auto}}
+@media(max-width:760px){.hero .wrap,.ideas .wrap{grid-template-columns:minmax(0,1fr)}.merch{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.item{grid-template-columns:minmax(0,1fr)}.item .tag{justify-self:start}nav .links a:not(.btn){display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>SimDev</a>
+  <div class="links">
+    <a href="#upcoming">Upcoming</a><a href="#recent">Recent</a><a href="#ideas">Ideas</a><a href="#merch">Merch</a>
+    <a class="btn yt" href="https://www.youtube.com/@SimulatorDeveloper?sub_confirmation=1">Subscribe</a>
+  </div>
+</div></nav>
+
+<header class="hero band" id="top">
+  <div class="dots"></div>
+  <div class="wrap">
+    <div>
+      <h1>I make Roblox games with AI.</h1>
+      <p>Then I try to make them blow up. New Shorts every day, a new video every Saturday, and you get to pick what I build next.</p>
+      <div class="cta">
+        <a class="btn green" href="#ideas">Drop a video idea</a>
+        <a class="btn ghost" href="https://www.youtube.com/@SimulatorDeveloper">Watch on YouTube</a>
+      </div>
+    </div>
+    <div class="dialwrap">
+    <div class="dial" aria-label="Subscriber count">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="84" fill="none" stroke="#ffffff1f" stroke-width="14"/>
+        <circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="#3ee66b" stroke-width="14" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="527.8" stroke-dashoffset="527.8" style="transition:stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1)"/>
+      </svg>
+      <img class="pfp" src="avatar.jpg" alt="SimDev avatar">
+    </div>
+    <div class="num"><b id="subs">0</b><span>subscribers · road to <strong id="goal">1,000</strong></span></div>
+    </div>
+  </div>
+</header>
+
+
+<section class="band hub" id="hub" aria-label="Channel hub" style="padding-top:0"><div class="wrap">
+  <aside class="l">
+    <div class="mini"><h4>Channel stats</h4><div class="big" id="hubSubs">126</div><p>subscribers · <span id="hubVids">6</span> videos</p><p><b id="hubViews">4,285</b> total views</p><p class="ok" id="hubGain">+10 subs since Nov 17</p><div class="bar"><i id="hubBar"></i></div><p style="font-size:12px;color:var(--soft);margin-top:6px" id="hubUpd">Updated Nov 27</p></div>
+    <div class="mini"><h4>Next upload</h4><div class="big" id="cdTime">–</div><p id="cdWhat">Next Short</p></div>
+    <div class="mini"><h4>Top ideas this week</h4><p class="todo" id="topIdeas">The idea box opens soon. Be the first!</p></div>
+  </aside>
+  <aside class="r">
+    <div class="mini"><h4>Play my games</h4><ul>
+      <li><a href="https://www.roblox.com/discover?Keyword=Fart%20on%20an%20Egg">Fart on an Egg</a></li>
+      <li><a href="https://www.roblox.com/discover?Keyword=Be%20a%20Tornado">Be a Tornado</a></li>
+    </ul></div>
+    <div class="mini"><h4>Shoutouts</h4><p>Free UI kits by <a href="https://www.youtube.com/@nochuhere">Nochu Here</a> (UIverse)</p></div>
+    <div class="mini"><h4>Road to 1,000</h4><ul id="miles"></ul></div>
+  </aside>
+</div></section>
+
+<section class="band" id="upcoming"><div class="wrap reveal">
+  <h2>Coming up</h2>
+  <p style="color:var(--soft);margin:12px 0 0">What's cooking on the channel next.</p>
+  <div class="menu" id="menu"></div>
+  <p class="note">Dates can move if a build needs more time. Subscribe so you don't miss it.</p>
+</div></section>
+
+<section class="band" id="recent" style="padding-top:0"><div class="wrap reveal">
+  <h2>Recent Shorts</h2>
+  <div class="grid" id="recentGrid"></div>
+</div></section>
+
+<section class="ideas band" id="ideas"><div class="wrap reveal">
+  <div>
+    <h2>You pick the next video.</h2>
+    <p>Every week the best idea from you guys becomes a real video.</p>
+    <ol class="steps">
+      <li><b>1</b><div><strong>Send an idea.</strong> Sign in with Google so the box stays spam-free.</div></li>
+      <li><b>2</b><div><strong>I read every one.</strong> The good ones get picked for the weekly vote.</div></li>
+      <li><b>3</b><div><strong>Everyone votes.</strong> The poll goes up on the channel's Community tab.</div></li>
+      <li><b>4</b><div><strong>The winner gets made.</strong> Highest vote at the end of the week.</div></li>
+    </ol>
+  </div>
+  <div class="slip">
+    <h3>Got a video idea?</h3>
+    <p>"Can AI make a ___ game?" "Make a Steal a ___!" Anything Roblox goes.</p>
+    <a class="btn green" id="formBtn" href="#ideas">Drop your idea</a>
+    <a class="btn ghost" href="https://www.youtube.com/@SimulatorDeveloper/posts">Vote on this week's poll</a>
+    <small id="formNote">Please don't put your real name, school or address in your idea.</small>
+  </div>
+</div></section>
+
+<section class="band" id="merch"><div class="wrap reveal">
+  <div class="merch">
+    <div><h2>Merch</h2><p style="color:var(--soft);margin:12px 0 0">SimDev merch is in the oven. Hit 1,000 subs with me and it might just come out.</p></div>
+    <span class="tag hot" style="font-size:15px;padding:8px 16px">Coming soon</span>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© SimDev · @SimulatorDeveloper</span>
+  <a href="https://www.youtube.com/@SimulatorDeveloper">youtube.com/@SimulatorDeveloper</a>
+</div></footer>
+
+<script>
+{
+  // ---- edit these to update the site ----
+  const STATS = {subs: 126, videos: 6, views: 4285, gained30d: 10, updated: "Nov 27"};   // auto-updated daily from vidIQ
+  const SUBS = STATS.subs, GOAL = 1000;
+  const IDEA_FORM_URL = "";   // paste the Google Form link here when it's made
+  const UPCOMING = [
+    {date:"Every day", title:"Daily Shorts", desc:"1 PM on weekdays, 10 AM on weekends (Pacific).", tag:"Daily"},
+    {date:"Sat, Dec 5", title:"Can FREE stuff make a viral Roblox game?", desc:"Free AI, free UI kits, zero Robux spent. Then we see if it blows up.", tag:"Next video", hot:true},
+    {date:"December", title:"Christmas game update", desc:"Elves, presents and a limited-time Santa.", tag:"Planned"}
+  ];
+  const RECENT = [
+    {kind:"Short", title:"This FREE Roblox UI Kit Is Insane"},
+    {kind:"Short", title:"I let AI DESTROY my Roblox game"},
+    {kind:"Short", title:"3 tricks to make a Roblox game with AI"},
+    {kind:"Short", title:"AI made my Roblox game... then this"}
+  ];
+  // ---------------------------------------
+
+  // ---- side columns ----
+  const VIDEOS = STATS.videos;
+  document.getElementById("hubSubs").textContent = SUBS.toLocaleString();
+  document.getElementById("hubVids").textContent = VIDEOS;
+  document.getElementById("hubViews").textContent = STATS.views.toLocaleString();
+  document.getElementById("hubGain").textContent = (STATS.gained30d >= 0 ? "+" : "") + STATS.gained30d + " subs since Nov 17";
+  document.getElementById("hubUpd").textContent = "Updated " + STATS.updated;
+  setTimeout(() => { document.getElementById("hubBar").style.width = Math.min(SUBS / GOAL * 100, 100) + "%"; }, 300);
+  document.getElementById("miles").innerHTML = [150, 250, 500, 750, 1000].map(m =>
+    `<li class="${SUBS >= m ? "ok" : "todo"}"><span>${m.toLocaleString()} subs</span><span>${SUBS >= m ? "done" : Math.round(SUBS / m * 100) + "%"}</span></li>`).join("");
+  // next upload countdown (Pacific time: Shorts 1 PM weekdays, 10 AM weekends; long video Sat Dec 5, 9 AM)
+  const PT = -8;   // Pacific standard time (UTC-8) until March
+  const nextUpload = () => {
+    const now = Date.now(), cands = [];
+    for (let d = 0; d < 8; d++) {
+      const base = new Date(now + PT * 3600e3); base.setUTCDate(base.getUTCDate() + d);
+      const day = base.getUTCDay(), weekend = day === 0 || day === 6;
+      const t = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), weekend ? 10 : 13) - PT * 3600e3;
+      if (t > now) cands.push({t, what: "Next Short"});
+    }
+    const longT = Date.UTC(2026, 11, 5, 9) - PT * 3600e3;
+    if (longT > now) cands.push({t: longT, what: "Next video · Sat Dec 5"});
+    cands.sort((a, b) => a.t - b.t);
+    return cands[0];
+  };
+  const tickCd = () => {
+    const n = nextUpload(); if (!n) return;
+    let ms = n.t - Date.now(); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3);
+    document.getElementById("cdTime").textContent = h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h ${m}m`;
+    document.getElementById("cdWhat").textContent = n.what;
+  };
+  tickCd(); setInterval(tickCd, 30000);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  document.getElementById("menu").innerHTML = UPCOMING.map(u =>
+    `<div class="item"><time>${esc(u.date)}</time><div><h3>${esc(u.title)}</h3><p>${esc(u.desc)}</p></div><span class="tag${u.hot?" hot":""}">${esc(u.tag)}</span></div>`).join("");
+  document.getElementById("recentGrid").innerHTML = RECENT.map(r =>
+    `<a class="card" href="https://www.youtube.com/@SimulatorDeveloper/shorts"><span class="k">${esc(r.kind)}</span><h3>${esc(r.title)}</h3><span class="k" style="color:var(--deep2)">Watch &rarr;</span></a>`).join("");
+
+  const btn = document.getElementById("formBtn");
+  if (IDEA_FORM_URL.startsWith("https://")) { btn.href = IDEA_FORM_URL; }
+  else { btn.textContent = "Idea box opens soon"; btn.removeAttribute("href"); btn.style.opacity = .6; btn.style.cursor = "default"; }
+
+  document.getElementById("goal").textContent = GOAL.toLocaleString();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const subsEl = document.getElementById("subs"), arc = document.getElementById("arc");
+  const startDial = () => {
+    arc.style.strokeDashoffset = 527.8 * (1 - Math.min(SUBS / GOAL, 1));
+    if (reduce) { subsEl.textContent = SUBS.toLocaleString(); return; }
+    const t0 = performance.now(), dur = 1800;
+    const tick = now => { const p = Math.max(0, Math.min((now - t0) / dur, 1)), e = 1 - (1 - p) ** 3;
+      subsEl.textContent = Math.round(SUBS * e).toLocaleString(); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  setTimeout(startDial, 250);
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .12});
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+}
+</script>
+</body>
+</html>
